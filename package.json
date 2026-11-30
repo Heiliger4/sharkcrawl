@@ -1,0 +1,17 @@
+{
+  "name": "sharkcrawl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Describe the JSON you want, point it at any website, and get clean, de-duplicated data and an API. Crawl4AI opens the pages, Ollama reads them.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web ci && npm --prefix web run build",
+    "test": "node --test"
+  }
+}

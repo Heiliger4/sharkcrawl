@@ -1,0 +1,25 @@
+{
+  "name": "sharkcrawl-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "farm start",
+    "build": "farm build",
+    "preview": "farm preview"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@farmfe/cli": "2.0.0",
+    "@farmfe/core": "2.0.1",
+    "@farmfe/plugin-react": "2.0.0",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "core-js": "3.39.0",
+    "react-refresh": "0.14.2",
+    "typescript": "5.6.3"
+  }
+}

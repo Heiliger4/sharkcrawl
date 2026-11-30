@@ -1,0 +1,64 @@
+# Sharkcrawl with its two helpers, all on one machine.
+#
+#   cp .env.example .env        # set APP_PASSWORD and CRAWL4AI_API_TOKEN
+#   docker compose up -d --build
+#
+# Then open http://localhost:4100 (or put HTTPS in front, see README).
+# Only the app's port is published; Ollama and Crawl4AI stay on the private network.
+
+name: sharkcrawl
+
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      CRAWL4AI_URL: http://crawl4ai:11235
+    ports:
+      - "${APP_PUBLISH:-127.0.0.1:4100}:4100"
+    volumes:
+      - data:/data
+    # Lets "Send rows to an app" reach apps running on this machine, like Finders on
+    # http://host.docker.internal:4000/api/ingest/scholarships.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: [ollama, crawl4ai]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.16
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    # With an NVIDIA GPU (and the NVIDIA container toolkit), uncomment for much faster reads:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+  # Downloads the model once, then exits. Run again after changing OLLAMA_MODEL.
+  ollama-model:
+    image: ollama/ollama:0.40.16
+    env_file: .env
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull \"$${OLLAMA_MODEL:-qwen2.5:7b}\""]
+    depends_on: [ollama]
+    restart: "no"
+
+  crawl4ai:
+    image: unclecode/crawl4ai:0.9.5
+    environment:
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_API_TOKEN:?set CRAWL4AI_API_TOKEN in .env}
+      CRAWL4AI_NO_CLOUD_NOTICE: "1"
+    shm_size: 1g
+    mem_limit: 3g
+    restart: unless-stopped
+
+volumes:
+  data:
+  ollama:

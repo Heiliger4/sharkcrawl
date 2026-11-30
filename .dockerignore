@@ -1,0 +1,9 @@
+data
+.env
+*.db
+*.db-*
+test
+.git
+web/node_modules
+web/dist
+public
